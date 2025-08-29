@@ -17,7 +17,7 @@ namespace HonourSelfCheckoutServer.Controllers
     public class StoresController : ControllerBase
     {
         private readonly DatabaseContext _databaseContext;
-        private const string GoogleGeocodingApiKey = "REMOVED";
+        private const string GoogleGeocodingApiKey = "";
 
         private const string GeocodingApiUrl = "https://maps.googleapis.com/maps/api/geocode/json";
 

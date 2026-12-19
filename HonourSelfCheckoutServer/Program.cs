@@ -1,6 +1,7 @@
 using HonourSelfCheckoutServer.Configuration;
 using HonourSelfCheckoutServer.Data;
 using HonourSelfCheckoutServer.Helpers;
+using HonourSelfCheckoutServer.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Stripe;
@@ -11,6 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 // variables in CI/production. appsettings.json holds empty placeholders.
 builder.Services.AddAppSecrets(builder.Configuration);
 builder.Services.AddSingleton<IEncryptionService, AesEncryptionService>();
+// Real Google geocoding at runtime; tests replace IGeocodingService with a fake.
+builder.Services.AddHttpClient<IGeocodingService, GoogleGeocodingService>(client =>
+    client.Timeout = TimeSpan.FromSeconds(10));
 
 // Conditionally register the database context based on the environment
 if (builder.Environment.IsEnvironment("Testing"))

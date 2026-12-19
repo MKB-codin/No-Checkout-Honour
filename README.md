@@ -30,7 +30,7 @@ The server reads its secrets from configuration, never from the repo. `appsettin
 | `Encryption:AesKey` | Yes | Base64 AES key that decodes to 16, 24 or 32 bytes (32 recommended) |
 | `ConnectionStrings:DefaultConnection` | Yes, outside Development | SQL Server connection string. Development defaults to local SQL Express in `appsettings.Development.json` |
 | `Stripe:PublishableKey` | No | Stripe publishable key (`pk_test_...`) |
-| `GoogleMaps:GeocodingApiKey` | No | Google Geocoding key for nearest-store lookup |
+| `GoogleMaps:GeocodingApiKey` | No | Google Geocoding key for nearest-store lookup. Without it, store coordinates fall back to (0, 0) |
 
 ### Local development (user-secrets)
 
@@ -52,7 +52,7 @@ Changing the AES key means user data encrypted with the old key can no longer be
 
 ### Tests and CI
 
-The tests read `Stripe:SecretKey` and `GoogleMaps:GeocodingApiKey` from the same user-secrets store, or from the matching environment variables (`Stripe__SecretKey`, `GoogleMaps__GeocodingApiKey`), which take precedence. They use a throwaway AES key unless `Encryption__AesKey` is set. In GitHub Actions, add the repository secrets `STRIPE_SECRET_KEY` and `GOOGLE_GEOCODING_API_KEY` (Settings > Secrets and variables > Actions).
+The tests read `Stripe:SecretKey` from the same user-secrets store, or from the `Stripe__SecretKey` environment variable, which takes precedence. Geocoding is replaced by a fake in tests, so they never call Google and need no Google key. They use a throwaway AES key unless `Encryption__AesKey` is set. In GitHub Actions, add a repository secret named `STRIPE_SECRET_KEY` (Settings > Secrets and variables > Actions).
 
 In production, set environment variables instead, using `__` in place of `:` (for example `Stripe__SecretKey`).
 

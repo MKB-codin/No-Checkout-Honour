@@ -10,7 +10,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using HonourSelfCheckoutServer.Services;
+using SelfCheckoutServer.Tests.Fakes;
 using Microsoft.AspNetCore.TestHost;
 
 namespace SelfCheckoutServer.Tests.Factories
@@ -33,6 +36,9 @@ namespace SelfCheckoutServer.Tests.Factories
                 ? Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
                 : TestSecrets["Encryption:AesKey"]!;
 
+        /// <summary>The fake geocoder the app uses in tests.</summary>
+        public FakeGeocodingService Geocoding { get; } = new();
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
 
@@ -40,18 +46,19 @@ namespace SelfCheckoutServer.Tests.Factories
             System.Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Testing");
 
             builder.UseSetting("Encryption:AesKey", _aesKey);
-            // The Testing environment does not load user-secrets itself, so pass
-            // through every secret the tests need.
-            foreach (var key in new[] { "Stripe:SecretKey", "GoogleMaps:GeocodingApiKey" })
-            {
-                var value = TestSecrets[key];
-                if (!string.IsNullOrWhiteSpace(value))
-                    builder.UseSetting(key, value);
-            }
+            // The Testing environment does not load user-secrets itself, so pass the
+            // Stripe key through. No Google key: geocoding is faked (see below).
+            var stripeSecretKey = TestSecrets["Stripe:SecretKey"];
+            if (!string.IsNullOrWhiteSpace(stripeSecretKey))
+                builder.UseSetting("Stripe:SecretKey", stripeSecretKey);
 
 
             builder.ConfigureTestServices(services =>
             {
+                // Never call Google from tests: replace the real geocoder with a fake.
+                services.RemoveAll<IGeocodingService>();
+                services.AddSingleton(Geocoding);
+                services.AddSingleton<IGeocodingService>(Geocoding);
 
                 var dbContextOptionsDescriptors = services
                     .Where(d => d.ServiceType == typeof(DbContextOptions<DatabaseContext>))

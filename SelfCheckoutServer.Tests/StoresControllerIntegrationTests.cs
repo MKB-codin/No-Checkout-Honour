@@ -85,6 +85,11 @@ namespace SelfCheckoutServer.Tests
             Assert.Equal("Buckingham Palace", storeDTOs[0].StoreName);
             Assert.Equal("The British Museum", storeDTOs[1].StoreName);
             Assert.Equal("Tower Bridge", storeDTOs[2].StoreName);
+
+            // Coordinates came from the fake geocoder, not from Google.
+            Assert.Contains("Westminster, London SW1A 1AA, UK", _factory.Geocoding.Requests);
+            Assert.Equal(51.5014, storeDTOs[0].Latitude);
+            Assert.Equal(-0.1419, storeDTOs[0].Longitude);
         }
     }
 }

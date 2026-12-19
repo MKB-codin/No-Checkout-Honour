@@ -3,3 +3,21 @@
 ################################################################################
 
 .vs/
+
+# Build output
+[Bb]in/
+[Oo]bj/
+*.trx
+test-results/
+
+# Per-user IDE files
+*.user
+
+# Secrets and signing material: never commit these
+*.keystore
+*.jks
+*.pfx
+*.p12
+secrets.json
+appsettings.*.local.json
+.env

@@ -1,22 +1,39 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 using Xunit;
+using HonourSelfCheckoutServer.Configuration;
 using HonourSelfCheckoutServer.Helpers;
 
 namespace SelfCheckoutServer.Tests
 {
     public class HelperTests
     {
+        private static AesEncryptionService CreateEncryptionService(string aesKey) =>
+            new AesEncryptionService(Options.Create(new EncryptionOptions { AesKey = aesKey }));
+
         [Fact]
         public void EncryptionHelperTest()
         {
+            // Throwaway key: this test only checks the round trip.
+            var encryption = CreateEncryptionService(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
             string originalTxt = "ThisNeedsToBeEncryted";
-            string encryptedTxt = EncryptionHelper.Encrypt(originalTxt);
-            string decryptedTxt = EncryptionHelper.Decrypt(encryptedTxt);
+            string encryptedTxt = encryption.Encrypt(originalTxt);
+            string decryptedTxt = encryption.Decrypt(encryptedTxt);
             Assert.Equal(originalTxt, decryptedTxt);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("not base64!")]
+        [InlineData("dG9vLXNob3J0")] // decodes to 9 bytes
+        public void EncryptionService_RejectsMissingOrInvalidKey(string aesKey)
+        {
+            Assert.Throws<InvalidOperationException>(() => CreateEncryptionService(aesKey));
         }
 
         [Fact]

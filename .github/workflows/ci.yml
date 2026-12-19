@@ -31,7 +31,18 @@ jobs:
       - name: Run Integration Tests
         id: test
         continue-on-error: true
+        env:
+          # Required: the payment tests call the Stripe test API.
+          Stripe__SecretKey: ${{ secrets.STRIPE_SECRET_KEY }}
+          # GOOGLE_GEOCODING_API_KEY is optional and not used here: the tests use a
+          # fake geocoder and never call Google.
+          # Encryption__AesKey is deliberately not set: the tests use a throwaway
+          # AES key against a fresh in-memory database.
         run: |
+          if [ -z "$Stripe__SecretKey" ]; then
+            echo "::error::The STRIPE_SECRET_KEY repository secret is not set (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
           # Run tests with the TRX logger (using the default settings)
           dotnet test SelfCheckoutServer.Tests/SelfCheckoutServer.Tests.csproj --no-build --configuration Release --verbosity detailed --logger "trx"
 

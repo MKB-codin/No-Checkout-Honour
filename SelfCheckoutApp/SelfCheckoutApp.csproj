@@ -37,12 +37,16 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>
+		<!-- The keystore and its passwords are not committed. Keep SelfCheckout.keystore
+		     next to this file locally and set the ANDROID_SIGNING_STORE_PASS and
+		     ANDROID_SIGNING_KEY_PASS environment variables before a signed build. -->
 		<AndroidSigningKeyStore>SelfCheckout.keystore</AndroidSigningKeyStore>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net9.0-android|AnyCPU'">
 	  <AndroidKeyStore>False</AndroidKeyStore>
-	  <AndroidSigningStorePass>REMOVED</AndroidSigningStorePass>
+	  <AndroidSigningStorePass>env:ANDROID_SIGNING_STORE_PASS</AndroidSigningStorePass>
+	  <AndroidSigningKeyPass>env:ANDROID_SIGNING_KEY_PASS</AndroidSigningKeyPass>
 	  <AndroidSigningKeyAlias>NoCheckout</AndroidSigningKeyAlias>
 	  <EmbedAssembliesIntoApk>False</EmbedAssembliesIntoApk>
 	  <Debugger>Native</Debugger>
@@ -50,7 +54,8 @@
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net9.0-android|AnyCPU'">
 	  <AndroidKeyStore>False</AndroidKeyStore>
-	  <AndroidSigningStorePass>REMOVED</AndroidSigningStorePass>
+	  <AndroidSigningStorePass>env:ANDROID_SIGNING_STORE_PASS</AndroidSigningStorePass>
+	  <AndroidSigningKeyPass>env:ANDROID_SIGNING_KEY_PASS</AndroidSigningKeyPass>
 	  <AndroidSigningKeyAlias>NoCheckout</AndroidSigningKeyAlias>
 	  <AndroidPackageFormat>aab</AndroidPackageFormat>
 	  <AndroidUseAapt2>True</AndroidUseAapt2>

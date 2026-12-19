@@ -29,7 +29,7 @@ namespace HonourSelfCheckoutServer.Configuration
                     Missing("Encryption:AesKey", "<base64 key>"))
                 .Validate(o => string.IsNullOrWhiteSpace(o.AesKey) || EncryptionOptions.TryDecodeKey(o.AesKey, out _),
                     "Encryption:AesKey must be Base64 that decodes to 16, 24 or 32 bytes. Generate one in PowerShell with: " +
-                    "[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))")
+                    "$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)")
                 .ValidateOnStart();
 
             services.AddOptions<GoogleMapsOptions>()

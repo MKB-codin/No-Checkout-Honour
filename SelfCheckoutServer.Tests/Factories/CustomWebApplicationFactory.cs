@@ -40,9 +40,14 @@ namespace SelfCheckoutServer.Tests.Factories
             System.Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Testing");
 
             builder.UseSetting("Encryption:AesKey", _aesKey);
-            var stripeSecretKey = TestSecrets["Stripe:SecretKey"];
-            if (!string.IsNullOrWhiteSpace(stripeSecretKey))
-                builder.UseSetting("Stripe:SecretKey", stripeSecretKey);
+            // The Testing environment does not load user-secrets itself, so pass
+            // through every secret the tests need.
+            foreach (var key in new[] { "Stripe:SecretKey", "GoogleMaps:GeocodingApiKey" })
+            {
+                var value = TestSecrets[key];
+                if (!string.IsNullOrWhiteSpace(value))
+                    builder.UseSetting(key, value);
+            }
 
 
             builder.ConfigureTestServices(services =>

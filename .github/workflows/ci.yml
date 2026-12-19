@@ -34,11 +34,17 @@ jobs:
         env:
           # Required: the payment tests call the Stripe test API.
           Stripe__SecretKey: ${{ secrets.STRIPE_SECRET_KEY }}
+          # Required: the nearest-stores test calls the Google Geocoding API.
+          GoogleMaps__GeocodingApiKey: ${{ secrets.GOOGLE_GEOCODING_API_KEY }}
           # Encryption__AesKey is deliberately not set: the tests use a throwaway
           # AES key against a fresh in-memory database.
         run: |
           if [ -z "$Stripe__SecretKey" ]; then
             echo "::error::The STRIPE_SECRET_KEY repository secret is not set (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          if [ -z "$GoogleMaps__GeocodingApiKey" ]; then
+            echo "::error::The GOOGLE_GEOCODING_API_KEY repository secret is not set (Settings > Secrets and variables > Actions)."
             exit 1
           fi
           # Run tests with the TRX logger (using the default settings)

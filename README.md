@@ -45,14 +45,14 @@ dotnet user-secrets list --project HonourSelfCheckoutServer
 To generate a new AES key in PowerShell:
 
 ```
-[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 ```
 
 Changing the AES key means user data encrypted with the old key can no longer be decrypted.
 
 ### Tests and CI
 
-The tests read `Stripe:SecretKey` from the same user-secrets store, or from the `Stripe__SecretKey` environment variable, which takes precedence. They use a throwaway AES key unless `Encryption__AesKey` is set. In GitHub Actions, add a repository secret named `STRIPE_SECRET_KEY` (Settings > Secrets and variables > Actions).
+The tests read `Stripe:SecretKey` and `GoogleMaps:GeocodingApiKey` from the same user-secrets store, or from the matching environment variables (`Stripe__SecretKey`, `GoogleMaps__GeocodingApiKey`), which take precedence. They use a throwaway AES key unless `Encryption__AesKey` is set. In GitHub Actions, add the repository secrets `STRIPE_SECRET_KEY` and `GOOGLE_GEOCODING_API_KEY` (Settings > Secrets and variables > Actions).
 
 In production, set environment variables instead, using `__` in place of `:` (for example `Stripe__SecretKey`).
 

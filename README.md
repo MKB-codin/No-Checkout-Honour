@@ -20,6 +20,46 @@ A self-service mobile checkout system that allows users to scan items, pay via S
 - First the `Create Tables.sql` script to create the tables.
 - Then `Populate Tables.sql` to populate the tables with test data.
 
+## Configuration
+
+The server reads its secrets from configuration, never from the repo. `appsettings.json` only has empty placeholders, and the server refuses to start (with a message naming what is missing) if a required value is not set.
+
+| Key | Required | What it is |
+| --- | --- | --- |
+| `Stripe:SecretKey` | Yes | Stripe secret key (`sk_test_...` for development) |
+| `Encryption:AesKey` | Yes | Base64 AES key that decodes to 16, 24 or 32 bytes (32 recommended) |
+| `ConnectionStrings:DefaultConnection` | Yes, outside Development | SQL Server connection string. Development defaults to local SQL Express in `appsettings.Development.json` |
+| `Stripe:PublishableKey` | No | Stripe publishable key (`pk_test_...`) |
+| `GoogleMaps:GeocodingApiKey` | No | Google Geocoding key for nearest-store lookup |
+
+### Local development (user-secrets)
+
+Run these from the repository root. The values are stored in your user profile, outside the repo:
+
+```
+dotnet user-secrets set "Stripe:SecretKey" "sk_test_..." --project HonourSelfCheckoutServer
+dotnet user-secrets set "Encryption:AesKey" "<base64 key>" --project HonourSelfCheckoutServer
+dotnet user-secrets list --project HonourSelfCheckoutServer
+```
+
+To generate a new AES key in PowerShell:
+
+```
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Changing the AES key means user data encrypted with the old key can no longer be decrypted.
+
+### Tests and CI
+
+The tests read `Stripe:SecretKey` from the same user-secrets store, or from the `Stripe__SecretKey` environment variable, which takes precedence. They use a throwaway AES key unless `Encryption__AesKey` is set. In GitHub Actions, add a repository secret named `STRIPE_SECRET_KEY` (Settings > Secrets and variables > Actions).
+
+In production, set environment variables instead, using `__` in place of `:` (for example `Stripe__SecretKey`).
+
+### Android signing
+
+The keystore (`SelfCheckoutApp/SelfCheckout.keystore`) and its passwords are not committed. To make a signed build, put the keystore next to `SelfCheckoutApp.csproj` and set the `ANDROID_SIGNING_STORE_PASS` and `ANDROID_SIGNING_KEY_PASS` environment variables.
+
 ## Testing the Server
 - Open the `NoCheckoutServer` project in Visual Studio.
 - Run in Release and in `https`.

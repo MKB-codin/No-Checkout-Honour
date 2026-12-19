@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using HonourSelfCheckoutServer.Configuration;
 using HonourSelfCheckoutServer.Data;
 using HonourSelfCheckoutServer.Models;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,13 +19,14 @@ namespace HonourSelfCheckoutServer.Controllers
     public class StoresController : ControllerBase
     {
         private readonly DatabaseContext _databaseContext;
-        private const string GoogleGeocodingApiKey = "";
+        private readonly string _googleGeocodingApiKey;
 
         private const string GeocodingApiUrl = "https://maps.googleapis.com/maps/api/geocode/json";
 
-        public StoresController(DatabaseContext databaseContext)
+        public StoresController(DatabaseContext databaseContext, IOptions<GoogleMapsOptions> googleMapsOptions)
         {
             _databaseContext = databaseContext;
+            _googleGeocodingApiKey = googleMapsOptions.Value.GeocodingApiKey;
         }
 
         [HttpGet("GetAllStores")]
@@ -88,7 +91,7 @@ namespace HonourSelfCheckoutServer.Controllers
         {
             try
             {
-                string url = $"{GeocodingApiUrl}?address={Uri.EscapeDataString(address)}&key={GoogleGeocodingApiKey}";
+                string url = $"{GeocodingApiUrl}?address={Uri.EscapeDataString(address)}&key={_googleGeocodingApiKey}";
                 var response = await httpClient.GetAsync(url);
                 if (!response.IsSuccessStatusCode)
                 {

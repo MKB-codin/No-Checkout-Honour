@@ -15,10 +15,12 @@ namespace HonourSelfCheckoutServer.Controllers
     public class UsersController : ControllerBase
     {
         private readonly DatabaseContext _databaseContext;
+        private readonly IEncryptionService _encryption;
 
-        public UsersController(DatabaseContext databaseContext)
+        public UsersController(DatabaseContext databaseContext, IEncryptionService encryption)
         {
             _databaseContext = databaseContext;
+            _encryption = encryption;
         }
 
         [HttpPost("Register")]
@@ -30,9 +32,9 @@ namespace HonourSelfCheckoutServer.Controllers
                 return BadRequest(new { Message = "This email is already in use" });
 
             // encrypt
-            user.Name = EncryptionHelper.Encrypt(user.Name);
-            user.Email = EncryptionHelper.Encrypt(user.Email);
-            user.Phone = EncryptionHelper.Encrypt(user.Phone);
+            user.Name = _encryption.Encrypt(user.Name);
+            user.Email = _encryption.Encrypt(user.Email);
+            user.Phone = _encryption.Encrypt(user.Phone);
 
             // hash
             user.HashedEmail = emailHash;
@@ -64,7 +66,7 @@ namespace HonourSelfCheckoutServer.Controllers
             {
                 Message = "Login successful",
                 UserId = dbUser.UserId,
-                Name = EncryptionHelper.Decrypt(dbUser.Name)
+                Name = _encryption.Decrypt(dbUser.Name)
             });
         }
     }
